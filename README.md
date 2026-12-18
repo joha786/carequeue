@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CareQueue
 
-## Getting Started
+**Smart clinic appointments and live queues.** Booked and walk-in patients share one fair queue, wait times are predicted from each doctor's real pace, and patients get an SMS telling them exactly when to leave home.
 
-First, run the development server:
+Built with Next.js 16, TypeScript, Tailwind CSS 4 and Supabase (Postgres, Auth, Realtime, Row Level Security). Deploys on Vercel.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+> Demo project for a portfolio. It is not a certified medical system.
+
+## What it does
+
+| For | Feature |
+|---|---|
+| Patients | Book a slot online or scan a QR code at the door to join today's queue. No app or account. |
+| Patients | A live tracking page with position, predicted wait, "now serving", and a "leave now" countdown based on their travel time. |
+| Patients | SMS or WhatsApp alerts: confirmation, almost your turn, your turn, leave now, doctor running late, day-before reminder. |
+| Reception | A live board per doctor: call next, start, finish, recall, mark no-show, move to another doctor, set priority, add patients at the desk. |
+| Doctors | A focused room view with the current patient, an AI pre-visit summary with red flags, and visit history. |
+| Waiting room | A TV screen with big token numbers, up-next list, chime and voice announcement. |
+| Admins | Doctors and weekly hours, team members and roles, analytics (visits, waits, busiest hours, no-shows), QR codes to print. |
+
+## What makes it smarter than a typical queue system
+
+- **One queue for appointments and walk-ins.** Booked patients keep their slot time and walk-ins fill the gaps (`queue_for_doctor` in SQL).
+- **Wait prediction that learns.** Each finished visit updates the doctor's average consultation time with an exponentially weighted average (`on_visit_finished` trigger).
+- **"Leave now" alerts.** Patients say how far away they are, and the app texts them when the predicted wait drops below their travel time plus five minutes.
+- **Automatic delay broadcast.** When predicted times slip 15+ minutes past booked slots, waiting and upcoming patients get a new time.
+- **No-show risk score.** Calculated at booking from the patient's history and booking pattern, shown to reception.
+- **Fair, audited priority.** Seniors and young children are prioritised automatically; every priority change and status change is logged (`visit_events`).
+- **AI triage note.** Claude turns the patient's own words into a short summary, urgency level and red flags, with a rule-based fallback when no API key is set.
+
+## Architecture
+
+```
+Browser (Next.js pages)
+  ├─ Staff dashboard ── Supabase JS (signed in) ──> Postgres with Row Level Security
+  │                    └─ Realtime subscriptions <─┘   (visits, doctors, notifications)
+  ├─ Patient pages ──── Supabase RPC (no sign-in) ─> SECURITY DEFINER functions only
+  └─ Next.js API routes (Vercel)
+       ├─ /api/notify          recompute a doctor's queue, send due alerts (Twilio)
+       ├─ /api/notify/ticket   booking or walk-in confirmation
+       ├─ /api/ai/summary      Claude triage note
+       └─ /api/cron/reminders  daily reminders (Vercel Cron)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Patients never read tables directly. They only call narrow database functions such as `book_visit`, `join_walkin` and `get_ticket`, using an unguessable ticket code. Staff can only see their own clinic's data.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Run locally
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+cp .env.example .env.local   # fill in your Supabase URL and keys
+npm run dev
+```
 
-## Learn More
+Run `supabase/migrations/0001_carequeue.sql` once in the Supabase SQL Editor first. Full steps: [DEPLOY.md](DEPLOY.md).
 
-To learn more about Next.js, take a look at the following resources:
+## Project structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/app/               pages and API routes
+  page.tsx             landing page
+  (auth)/              sign in and sign up
+  onboarding/          create a clinic (with optional demo data)
+  dashboard/           overview, live queue, doctor room, doctors, analytics, messages, settings
+  c/[slug]/            public booking and walk-in page
+  t/[code]/            patient's live ticket
+  display/[slug]/      waiting-room TV
+  api/                 notify, ai/summary, cron/reminders
+src/components/        UI kit, dashboard and public components
+src/lib/               Supabase clients, types, queue helpers, SMS and triage
+supabase/migrations/   database schema, functions, security policies
+```
