@@ -4,8 +4,9 @@ About 15 minutes. You need a GitHub account, a Supabase account and a Vercel acc
 
 ## 1. Put the code on GitHub
 
-1. Create a new **empty** repository on GitHub named `carequeue` (no README, no .gitignore).
-2. In the `carequeue` folder on your computer run:
+1. Unzip `carequeue.zip`. It already contains the code and its git history.
+2. Create a new **empty** repository on GitHub named `carequeue` (no README, no .gitignore). Private or public both work.
+3. In the unzipped `carequeue` folder run:
 
 ```bash
 git remote add origin https://github.com/<your-username>/carequeue.git
