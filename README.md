@@ -4,7 +4,7 @@
 
 Built with Next.js 16, TypeScript, Tailwind CSS 4 and Supabase (Postgres, Auth, Realtime, Row Level Security). Deploys on Vercel.
 
-**Live demo:** [carequeue-wine.vercel.app](https://carequeue-wine.vercel.app) · **Author:** [Joha](https://github.com/joha786)
+**Live demo:** [carequeue-wine.vercel.app](https://carequeue-wine.vercel.app) · **Author:** [Md. Joha Mondal](https://www.linkedin.com/in/md-joha-mondal)
 
 > Demo project for a portfolio. It is not a certified medical system.
 
@@ -76,12 +76,12 @@ supabase/migrations/   database schema, functions, security policies
 
 ## Author
 
-Designed and built by **Joha**, full-stack developer in Dhaka, Bangladesh.
+Designed and built by **Md. Joha Mondal**, Computer Science & Engineering student at American International University-Bangladesh (AIUB), Dhaka.
 
+- LinkedIn: [md-joha-mondal](https://www.linkedin.com/in/md-joha-mondal)
 - GitHub: [@joha786](https://github.com/joha786)
-
-Your name and links shown on the site come from `src/lib/site.ts`.
+- Email: [johasm786@gmail.com](mailto:johasm786@gmail.com)
 
 ## License
 
-Copyright © 2026 Joha. All rights reserved. The code is public for viewing only; you may not copy, modify, redistribute or deploy it without written permission. See [LICENSE](LICENSE).
+Copyright © 2026 Md. Joha Mondal. All rights reserved. The code is public for viewing only; you may not copy, modify, redistribute or deploy it without written permission. See [LICENSE](LICENSE).

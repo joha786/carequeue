@@ -39,8 +39,8 @@ export default function About() {
         </section>
 
         <section className="grid gap-6 rounded-3xl border border-slate-200 bg-white p-8 shadow-soft md:grid-cols-[auto_1fr] md:items-center">
-          <div className="grid h-24 w-24 place-items-center rounded-3xl bg-gradient-to-br from-brand-400 to-brand-700 font-display text-4xl font-extrabold text-white shadow-lg shadow-brand-600/30">
-            {AUTHOR.name.slice(0, 1)}
+          <div className="grid h-24 w-24 place-items-center rounded-3xl bg-gradient-to-br from-brand-400 to-brand-700 font-display text-3xl font-extrabold text-white shadow-lg shadow-brand-600/30">
+            {AUTHOR.initials}
           </div>
           <div>
             <p className="text-sm font-semibold uppercase tracking-wider text-slate-400">Designed &amp; built by</p>

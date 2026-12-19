@@ -3,13 +3,14 @@
  * Edit this one file to change your name or links. Leave a link as "" to hide it.
  */
 export const AUTHOR = {
-  name: "Joha",
-  role: "Full-stack developer",
+  name: "Md. Joha Mondal",
+  initials: "JM",
+  role: "Computer Science & Engineering student, AIUB",
   location: "Dhaka, Bangladesh",
   github: "https://github.com/joha786",
-  linkedin: "",
+  linkedin: "https://www.linkedin.com/in/md-joha-mondal",
   portfolio: "",
-  email: "",
+  email: "johasm786@gmail.com",
 };
 
 export const SITE = {

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "CareQueue: smart clinic appointments and live queues (Next.js + Supabase)",
-  "author": "Joha (https://github.com/joha786)",
+  "author": "Md. Joha Mondal (https://github.com/joha786)",
   "license": "UNLICENSED",
   "homepage": "https://carequeue-wine.vercel.app",
   "repository": {
