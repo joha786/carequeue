@@ -4,6 +4,7 @@ import { use, useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AlertTriangle, BellRing, CalendarDays, Car, CheckCircle2, Clock, DoorOpen, MapPin, PartyPopper, Phone, Share2, Users, XCircle } from "lucide-react";
 import { LogoMark } from "@/components/logo";
+import { CreditLine } from "@/components/site-footer";
 import { TELEGRAM_BOT_USERNAME } from "@/lib/env";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, Spinner } from "@/components/ui/card";
@@ -202,6 +203,7 @@ export function TicketView({ params }: { params: Promise<{ code: string }> }) {
           </button>
         )}
         <p className="text-center text-xs text-slate-400">Keep this page open or bookmark it. It updates on its own.</p>
+        <CreditLine />
       </div>
     </div>
   );

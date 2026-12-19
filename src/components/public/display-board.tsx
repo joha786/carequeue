@@ -3,6 +3,7 @@ import { use, useCallback, useEffect, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Clock, Coffee, Volume2, VolumeX } from "lucide-react";
 import { LogoMark } from "@/components/logo";
+import { AUTHOR, SITE } from "@/lib/site";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { DisplayData } from "@/lib/types";
 import { cn, minutesLabel } from "@/lib/utils";
@@ -125,7 +126,10 @@ export function DisplayBoard({ params }: { params: Promise<{ slug: string }> }) 
       </main>
 
       <footer className="absolute inset-x-0 bottom-0 flex items-center justify-between border-t border-white/10 bg-slate-950/80 px-8 py-4 backdrop-blur">
-        <p className="text-lg text-slate-300">Just arrived? Scan to join the queue and track your turn on your phone.</p>
+        <div>
+          <p className="text-lg text-slate-300">Just arrived? Scan to join the queue and track your turn on your phone.</p>
+          <p className="mt-1 text-xs text-slate-500">{SITE.name} · © {SITE.year} {AUTHOR.name}</p>
+        </div>
         {origin && <div className="rounded-xl bg-white p-1.5"><QRCodeSVG value={`${origin}/c/${slug}?mode=walkin`} size={64} /></div>}
       </footer>
     </div>

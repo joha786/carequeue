@@ -4,6 +4,8 @@
 
 Built with Next.js 16, TypeScript, Tailwind CSS 4 and Supabase (Postgres, Auth, Realtime, Row Level Security). Deploys on Vercel.
 
+**Live demo:** [carequeue-wine.vercel.app](https://carequeue-wine.vercel.app) · **Author:** [Joha](https://github.com/joha786)
+
 > Demo project for a portfolio. It is not a certified medical system.
 
 ## What it does
@@ -71,3 +73,15 @@ src/components/        UI kit, dashboard and public components
 src/lib/               Supabase clients, types, queue helpers, SMS and triage
 supabase/migrations/   database schema, functions, security policies
 ```
+
+## Author
+
+Designed and built by **Joha**, full-stack developer in Dhaka, Bangladesh.
+
+- GitHub: [@joha786](https://github.com/joha786)
+
+Your name and links shown on the site come from `src/lib/site.ts`.
+
+## License
+
+Copyright © 2026 Joha. All rights reserved. The code is public for viewing only; you may not copy, modify, redistribute or deploy it without written permission. See [LICENSE](LICENSE).

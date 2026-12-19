@@ -4,6 +4,7 @@ import {
   ShieldCheck, Siren, Smartphone, Sparkles, Timer, TrendingUp, Users, X,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { SiteFooter } from "@/components/site-footer";
 import { buttonClass } from "@/components/ui/button";
 
 const features = [
@@ -40,6 +41,7 @@ export default function Home() {
           <a href="#features" className="hover:text-slate-900">Features</a>
           <a href="#how" className="hover:text-slate-900">How it works</a>
           <a href="#compare" className="hover:text-slate-900">Why CareQueue</a>
+          <Link href="/about" className="hover:text-slate-900">About</Link>
         </nav>
         <div className="flex items-center gap-2">
           <Link href="/login" className={buttonClass("ghost", "md")}>Sign in</Link>
@@ -210,12 +212,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 py-8 text-sm text-slate-500 sm:flex-row sm:px-8">
-          <Logo />
-          <p>Built with Next.js and Supabase. A demo project, not a certified medical device.</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

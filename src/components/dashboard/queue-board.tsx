@@ -66,7 +66,7 @@ function DoctorColumn({ doctor, visits, doctors, tz, onAdd, now }: { doctor: Doc
   }
 
   return (
-    <Card className="flex min-w-[340px] flex-col overflow-hidden">
+    <Card className="flex min-w-0 flex-col overflow-hidden">
       {/* Header */}
       <div className="border-b border-slate-100 p-4" style={{ background: `linear-gradient(135deg, ${doctor.color}14, transparent 60%)` }}>
         <div className="flex items-start justify-between gap-3">
@@ -220,9 +220,9 @@ export function QueueBoard() {
         <Button onClick={() => setAdding(active[0]!.id)}><Plus className="h-4 w-4" />Add patient</Button>
       </div>
       {loading ? (
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="h-[520px] animate-pulse rounded-2xl bg-slate-200/60" />)}</div>
+        <div className="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr))]">{[0, 1, 2].map((i) => <div key={i} className="h-[520px] animate-pulse rounded-2xl bg-slate-200/60" />)}</div>
       ) : (
-        <div className="flex gap-5 overflow-x-auto pb-4 scrollbar-thin xl:grid xl:grid-cols-3 xl:overflow-visible">
+        <div className="grid items-start gap-5 pb-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr))]">
           {active.map((d) => (
             <DoctorColumn key={d.id} doctor={d} visits={filtered} doctors={doctors} tz={clinic.timezone} now={now} onAdd={() => setAdding(d.id)} />
           ))}

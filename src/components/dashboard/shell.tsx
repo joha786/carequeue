@@ -6,6 +6,7 @@ import {
   BarChart3, ExternalLink, LayoutDashboard, ListOrdered, LogOut, Menu, MessageSquareText, Monitor, Settings, Stethoscope, UserRound, X,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { AUTHOR, SITE } from "@/lib/site";
 import { Spinner } from "@/components/ui/card";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { cn, initials } from "@/lib/utils";
@@ -66,6 +67,9 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <LogOut className="h-4 w-4" />
         </button>
       </div>
+      <p className="px-5 pb-4 text-[11px] text-slate-500">
+        © {SITE.year} {AUTHOR.name} · <a href="/about" target="_blank" className="hover:text-slate-300">About</a>
+      </p>
     </div>
   );
 }

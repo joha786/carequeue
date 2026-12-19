@@ -1,10 +1,10 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, CalendarDays, CheckCircle2, Clock, Footprints, MapPin, Phone, Stethoscope, Users } from "lucide-react";
+import { CalendarDays, CheckCircle2, Clock, Footprints, MapPin, Phone, Stethoscope, Users } from "lucide-react";
 import { LogoMark } from "@/components/logo";
+import { CreditLine } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, EmptyState, Spinner } from "@/components/ui/card";
 import { Field, Input, Textarea } from "@/components/ui/field";
@@ -203,7 +203,7 @@ export function ClinicPublic({ params, searchParams }: { params: Promise<{ slug:
             </section>
           )}
         </form>
-        <p className="mt-10 text-center text-xs text-slate-400"><Link href="/" className="inline-flex items-center gap-1 hover:text-slate-600"><ArrowLeft className="h-3 w-3" />Powered by CareQueue</Link></p>
+        <div className="mt-10"><CreditLine /></div>
       </div>
     </div>
   );

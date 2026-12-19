@@ -1,4 +1,5 @@
 import { Logo } from "@/components/logo";
+import { CreditLine } from "@/components/site-footer";
 import { Activity, BellRing, Brain } from "lucide-react";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -9,6 +10,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="flex flex-1 items-center justify-center py-10">
           <div className="w-full max-w-sm animate-fade-up">{children}</div>
         </div>
+        <CreditLine />
       </div>
       <div className="relative hidden overflow-hidden bg-slate-950 lg:block">
         <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_30%_20%,rgba(39,188,170,0.35),transparent),radial-gradient(50%_50%_at_80%_80%,rgba(99,102,241,0.25),transparent)]" />
