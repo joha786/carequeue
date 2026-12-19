@@ -22,6 +22,8 @@ export async function telegramApi<T = unknown>(method: string, body: Record<stri
   }
 }
 
-export function sendTelegram(chatId: number | string, text: string) {
-  return telegramApi("sendMessage", { chat_id: chatId, text, disable_web_page_preview: true });
+export async function sendTelegram(chatId: number | string, text: string) {
+  const res = await telegramApi("sendMessage", { chat_id: chatId, text, disable_web_page_preview: true });
+  if (!res.ok) console.error("[telegram] sendMessage failed:", res.description);
+  return res;
 }

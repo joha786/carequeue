@@ -38,11 +38,14 @@ function describe(t: TicketJson, code: string) {
 
 async function linkTicket(chatId: number, code: string) {
   const admin = supabaseAdmin();
-  const { data: v } = await admin.from("visits").select("id, status, public_code").eq("public_code", code).maybeSingle();
+  const { data: v, error: findErr } = await admin.from("visits").select("id, status, public_code").eq("public_code", code).maybeSingle();
+  if (findErr) throw new Error(`find visit: ${findErr.message}`);
   if (!v) return sendTelegram(chatId, "I couldn't find that ticket. Open your ticket page and tap \"Get alerts on Telegram\" again.");
   if (!ACTIVE.includes(v.status)) return sendTelegram(chatId, "This visit is already finished or cancelled, so there's nothing to follow.");
-  await admin.from("visits").update({ telegram_chat_id: chatId }).eq("id", v.id);
-  const { data: t } = await admin.rpc("get_ticket", { p_code: code });
+  const { error: linkErr } = await admin.from("visits").update({ telegram_chat_id: chatId }).eq("id", v.id);
+  if (linkErr) throw new Error(`link ticket (did you run the latest SQL migration?): ${linkErr.message}`);
+  const { data: t, error: tErr } = await admin.rpc("get_ticket", { p_code: code });
+  if (tErr || !t) throw new Error(`get_ticket: ${tErr?.message ?? "no data"}`);
   return sendTelegram(chatId,
     `✅ Telegram alerts are on.\n\n${describe(t as TicketJson, code)}\n\nI'll message you when it's almost your turn, when it's time to leave, when it's your turn, and if the doctor runs late.\n\nCommands: /status to check your place, /stop to turn alerts off.`);
 }
@@ -51,6 +54,7 @@ export async function POST(req: NextRequest) {
   // Telegram sends this header on every update once the webhook is set up with our secret.
   const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
   if (!secret || req.headers.get("x-telegram-bot-api-secret-token") !== secret) {
+    console.warn("[telegram] rejected update: secret header missing or different. Redeploy, then open the setup link again.");
     return NextResponse.json({ ok: false }, { status: 401 });
   }
   const update = (await req.json().catch(() => ({}))) as TgUpdate;
@@ -60,6 +64,7 @@ export async function POST(req: NextRequest) {
   const chatId = msg.chat.id;
   const text = msg.text.trim();
   const [cmd, arg] = text.split(/\s+/, 2);
+  console.log("[telegram] update", { cmd, hasArg: Boolean(arg) });
   const admin = supabaseAdmin();
 
   try {
@@ -82,7 +87,8 @@ export async function POST(req: NextRequest) {
         `Hi${msg.from?.first_name ? ` ${msg.from.first_name}` : ""}! I send live clinic queue updates.\n\nTo start, book or join a queue, then on your ticket page tap "Get alerts on Telegram". You can also paste your 12-character ticket code here.\n\nCommands: /status, /stop`);
     }
   } catch (e) {
-    console.error("telegram webhook error", e instanceof Error ? e.message : e);
+    console.error("[telegram] webhook error:", e instanceof Error ? e.message : e);
+    await sendTelegram(chatId, "Sorry, something went wrong on our side while linking your ticket. Please try again in a minute, or send /status.");
   }
   // Always answer 200 so Telegram does not retry the same update.
   return NextResponse.json({ ok: true });
