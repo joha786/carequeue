@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
     if (count) continue;
     const clinic = v.clinics as { name: string; timezone: string };
     const when = new Intl.DateTimeFormat("en-US", { weekday: "long", hour: "numeric", minute: "2-digit", timeZone: clinic.timezone }).format(new Date(v.scheduled_at));
-    await sendMessage(admin, { clinicId: v.clinic_id, visitId: v.id, to: v.patient_phone, kind: "reminder", body: `${clinic.name}: Reminder of your visit with ${(v.doctors as { name: string }).name} on ${when}. Can't make it? Cancel here so someone else can use the slot: ${SITE_URL}/t/${v.public_code}` });
+    await sendMessage(admin, { clinicId: v.clinic_id, visitId: v.id, to: v.patient_phone, telegramChatId: v.telegram_chat_id, kind: "reminder", body: `${clinic.name}: Reminder of your visit with ${(v.doctors as { name: string }).name} on ${when}. Can't make it? Cancel here so someone else can use the slot: ${SITE_URL}/t/${v.public_code}` });
     sent++;
   }
   return NextResponse.json({ sent });

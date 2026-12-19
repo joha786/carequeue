@@ -12,7 +12,7 @@ Built with Next.js 16, TypeScript, Tailwind CSS 4 and Supabase (Postgres, Auth, 
 |---|---|
 | Patients | Book a slot online or scan a QR code at the door to join today's queue. No app or account. |
 | Patients | A live tracking page with position, predicted wait, "now serving", and a "leave now" countdown based on their travel time. |
-| Patients | SMS or WhatsApp alerts: confirmation, almost your turn, your turn, leave now, doctor running late, day-before reminder. |
+| Patients | Free Telegram alerts (one tap from the ticket page) plus optional SMS: confirmation, almost your turn, your turn, leave now, doctor running late, day-before reminder. |
 | Reception | A live board per doctor: call next, start, finish, recall, mark no-show, move to another doctor, set priority, add patients at the desk. |
 | Doctors | A focused room view with the current patient, an AI pre-visit summary with red flags, and visit history. |
 | Waiting room | A TV screen with big token numbers, up-next list, chime and voice announcement. |
@@ -36,8 +36,9 @@ Browser (Next.js pages)
   │                    └─ Realtime subscriptions <─┘   (visits, doctors, notifications)
   ├─ Patient pages ──── Supabase RPC (no sign-in) ─> SECURITY DEFINER functions only
   └─ Next.js API routes (Vercel)
-       ├─ /api/notify          recompute a doctor's queue, send due alerts (Twilio)
+       ├─ /api/notify          recompute a doctor's queue, send due alerts (Telegram, Twilio)
        ├─ /api/notify/ticket   booking or walk-in confirmation
+       ├─ /api/telegram/*      bot webhook (/start, /status, /stop) and one-click setup
        ├─ /api/ai/summary      Claude triage note
        └─ /api/cron/reminders  daily reminders (Vercel Cron)
 ```
@@ -65,7 +66,7 @@ src/app/               pages and API routes
   c/[slug]/            public booking and walk-in page
   t/[code]/            patient's live ticket
   display/[slug]/      waiting-room TV
-  api/                 notify, ai/summary, cron/reminders
+  api/                 notify, telegram, ai/summary, cron/reminders
 src/components/        UI kit, dashboard and public components
 src/lib/               Supabase clients, types, queue helpers, SMS and triage
 supabase/migrations/   database schema, functions, security policies

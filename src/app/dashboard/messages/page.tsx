@@ -36,7 +36,7 @@ export default function Messages() {
       {simulated && (
         <div className="mb-5 flex items-start gap-3 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
           <Smartphone className="mt-0.5 h-5 w-5 shrink-0" />
-          <p>Messages are <b>simulated</b> because Twilio is not connected yet. Add your Twilio keys in Vercel to send real SMS. Everything else works the same.</p>
+          <p>SMS messages are <b>simulated</b> because Twilio is not connected. Patients who tap &ldquo;Get free alerts on Telegram&rdquo; on their ticket still receive real messages on Telegram.</p>
         </div>
       )}
       <Card>
@@ -55,7 +55,7 @@ export default function Messages() {
                 <p className="flex-1 text-sm text-slate-700">{r.body}</p>
                 <div className="flex shrink-0 items-center gap-2 sm:flex-col sm:items-end">
                   <span className="font-mono text-xs text-slate-500">{r.to_phone}</span>
-                  <Badge tone={r.status === "sent" ? "green" : r.status === "failed" ? "rose" : "blue"}>{r.channel} · {r.status}</Badge>
+                  <Badge tone={r.status === "failed" ? "rose" : r.channel === "telegram" ? "blue" : r.status === "sent" ? "green" : "slate"}>{r.channel} · {r.status}</Badge>
                 </div>
               </li>
             ))}

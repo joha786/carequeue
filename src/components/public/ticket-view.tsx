@@ -4,6 +4,7 @@ import { use, useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AlertTriangle, BellRing, CalendarDays, Car, CheckCircle2, Clock, DoorOpen, MapPin, PartyPopper, Phone, Share2, Users, XCircle } from "lucide-react";
 import { LogoMark } from "@/components/logo";
+import { TELEGRAM_BOT_USERNAME } from "@/lib/env";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, Spinner } from "@/components/ui/card";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -142,6 +143,24 @@ export function TicketView({ params }: { params: Promise<{ code: string }> }) {
           </Card>
         )}
 
+        {active && TELEGRAM_BOT_USERNAME && (
+          t.telegram_linked ? (
+            <div className="flex items-center gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">
+              <TelegramIcon className="h-8 w-8 shrink-0" />
+              <p><b>Telegram alerts are on.</b> We&apos;ll message you there. Send /status to the bot any time.</p>
+            </div>
+          ) : (
+            <a href={`https://t.me/${TELEGRAM_BOT_USERNAME}?start=${code}`} target="_blank" rel="noreferrer"
+              className="flex items-center gap-4 rounded-2xl bg-[#229ED9] p-4 text-white shadow-lg shadow-sky-500/20 transition hover:brightness-105">
+              <TelegramIcon className="h-10 w-10 shrink-0" white />
+              <span className="flex-1">
+                <span className="block font-semibold">Get free alerts on Telegram</span>
+                <span className="block text-sm text-white/85">Open the bot and tap Start. We&apos;ll message you when it&apos;s almost your turn.</span>
+              </span>
+            </a>
+          )
+        )}
+
         {active && (
           <Card className="p-5">
             <p className="flex items-center gap-2 font-semibold"><Car className="h-4 w-4 text-brand-600" />How far away are you?</p>
@@ -185,5 +204,14 @@ export function TicketView({ params }: { params: Promise<{ code: string }> }) {
         <p className="text-center text-xs text-slate-400">Keep this page open or bookmark it. It updates on its own.</p>
       </div>
     </div>
+  );
+}
+
+function TelegramIcon({ className, white }: { className?: string; white?: boolean }) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden>
+      <circle cx="24" cy="24" r="24" fill={white ? "#ffffff" : "#229ED9"} />
+      <path fill={white ? "#229ED9" : "#ffffff"} d="M10.9 23.4c7-3 11.6-5 14-6 6.7-2.8 8-3.3 9-3.3.2 0 .7 0 1 .3.3.2.3.5.4.7v.9c-.4 4-2 13.6-2.9 18.1-.4 1.9-1.1 2.5-1.8 2.6-1.5.1-2.7-1-4.2-2-2.3-1.5-3.6-2.4-5.8-3.9-2.6-1.7-.9-2.6.6-4.1.4-.4 7-6.4 7.1-7 0-.1 0-.3-.1-.4-.2-.1-.4 0-.5 0-.2 0-3.9 2.5-11 7.3-1 .7-2 1.1-2.8 1-.9 0-2.7-.5-4-.9-1.6-.5-2.9-.8-2.8-1.7.1-.5.7-.9 1.8-1.4z" />
+    </svg>
   );
 }

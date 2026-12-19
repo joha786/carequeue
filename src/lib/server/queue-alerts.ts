@@ -25,7 +25,7 @@ export async function runQueueAlerts(admin: SupabaseClient, doctorId: string, ev
   if (event === "called" && visitId) {
     const { data: v } = await admin.from("visits").select("*").eq("id", visitId).single();
     if (v) {
-      await sendMessage(admin, { clinicId: clinic.id, visitId: v.id, to: v.patient_phone, kind: "your_turn", body: `${clinic.name}: It's your turn (token ${v.token}). Please go to ${place} now.` });
+      await sendMessage(admin, { clinicId: clinic.id, visitId: v.id, to: v.patient_phone, telegramChatId: v.telegram_chat_id, kind: "your_turn", body: `${clinic.name}: It's your turn (token ${v.token}). Please go to ${place} now.` });
       sent++;
     }
   }
@@ -42,22 +42,22 @@ export async function runQueueAlerts(admin: SupabaseClient, doctorId: string, ev
       const patch: Record<string, unknown> = {};
 
       if (event === "doctor_on_break" && r.queue_pos <= 3) {
-        await sendMessage(admin, { clinicId: clinic.id, visitId: v.id, to: v.patient_phone, kind: "break", body: `${clinic.name}: ${doctor.name} is taking a short break. You're still #${r.queue_pos} in line. Live wait: ${link(v.public_code)}` });
+        await sendMessage(admin, { clinicId: clinic.id, visitId: v.id, to: v.patient_phone, telegramChatId: v.telegram_chat_id, kind: "break", body: `${clinic.name}: ${doctor.name} is taking a short break. You're still #${r.queue_pos} in line. Live wait: ${link(v.public_code)}` });
         sent++;
       }
       if (!v.alerted_near && r.queue_pos <= clinic.near_alert_positions && r.queue_pos > 1) {
-        await sendMessage(admin, { clinicId: clinic.id, visitId: v.id, to: v.patient_phone, kind: "near", body: `${clinic.name}: Almost your turn. ${r.queue_pos - 1} patient(s) ahead of you, about ${r.eta_min} min. Please stay near ${place}.` });
+        await sendMessage(admin, { clinicId: clinic.id, visitId: v.id, to: v.patient_phone, telegramChatId: v.telegram_chat_id, kind: "near", body: `${clinic.name}: Almost your turn. ${r.queue_pos - 1} patient(s) ahead of you, about ${r.eta_min} min. Please stay near ${place}.` });
         patch.alerted_near = true; sent++;
       }
       if (!v.alerted_leave && v.travel_min && v.travel_min > 0 && r.eta_min <= v.travel_min + 5) {
-        await sendMessage(admin, { clinicId: clinic.id, visitId: v.id, to: v.patient_phone, kind: "leave_now", body: `${clinic.name}: Leave now. You're #${r.queue_pos} in line, about ${r.eta_min} min to your turn. Track live: ${link(v.public_code)}` });
+        await sendMessage(admin, { clinicId: clinic.id, visitId: v.id, to: v.patient_phone, telegramChatId: v.telegram_chat_id, kind: "leave_now", body: `${clinic.name}: Leave now. You're #${r.queue_pos} in line, about ${r.eta_min} min to your turn. Track live: ${link(v.public_code)}` });
         patch.alerted_leave = true; sent++;
       }
       if (v.scheduled_at) {
         const predicted = Date.now() + r.eta_min * 60000;
         const delay = Math.round((predicted - new Date(v.scheduled_at).getTime()) / 60000);
         if (delay >= 15 && (v.last_eta_sent == null || Math.abs(delay - v.last_eta_sent) >= 15)) {
-          await sendMessage(admin, { clinicId: clinic.id, visitId: v.id, to: v.patient_phone, kind: "delay", body: `${clinic.name}: ${doctor.name} is running about ${delay} min late. Your new estimated time is ${fmt(new Date(predicted).toISOString(), clinic.timezone)}. Live: ${link(v.public_code)}` });
+          await sendMessage(admin, { clinicId: clinic.id, visitId: v.id, to: v.patient_phone, telegramChatId: v.telegram_chat_id, kind: "delay", body: `${clinic.name}: ${doctor.name} is running about ${delay} min late. Your new estimated time is ${fmt(new Date(predicted).toISOString(), clinic.timezone)}. Live: ${link(v.public_code)}` });
           patch.last_eta_sent = delay; sent++;
         }
       }
@@ -75,7 +75,7 @@ export async function runQueueAlerts(admin: SupabaseClient, doctorId: string, ev
     for (const v of booked ?? []) {
       if (v.last_eta_sent != null && Math.abs(delay - v.last_eta_sent) < 15) continue;
       const newTime = new Date(new Date(v.scheduled_at).getTime() + delay * 60000).toISOString();
-      await sendMessage(admin, { clinicId: clinic.id, visitId: v.id, to: v.patient_phone, kind: "delay", body: `${clinic.name}: ${doctor.name} is running about ${delay} min late. You can arrive around ${fmt(newTime, clinic.timezone)} instead of ${fmt(v.scheduled_at, clinic.timezone)}. Live: ${link(v.public_code)}` });
+      await sendMessage(admin, { clinicId: clinic.id, visitId: v.id, to: v.patient_phone, telegramChatId: v.telegram_chat_id, kind: "delay", body: `${clinic.name}: ${doctor.name} is running about ${delay} min late. You can arrive around ${fmt(newTime, clinic.timezone)} instead of ${fmt(v.scheduled_at, clinic.timezone)}. Live: ${link(v.public_code)}` });
       await admin.from("visits").update({ last_eta_sent: delay }).eq("id", v.id);
       sent++;
     }

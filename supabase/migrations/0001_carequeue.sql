@@ -1,6 +1,7 @@
 -- =====================================================================
 -- CareQueue database schema
--- Run this whole file once in Supabase: Dashboard > SQL Editor > New query
+-- Run this whole file in Supabase: Dashboard > SQL Editor > New query > Run
+-- It is safe to run again after an update: it only adds or replaces things.
 -- =====================================================================
 
 create extension if not exists pgcrypto;
@@ -84,9 +85,12 @@ create table if not exists public.visits (
   alerted_near    boolean not null default false,
   alerted_leave   boolean not null default false,
   last_eta_sent   int,
+  telegram_chat_id bigint,
   created_at      timestamptz not null default now(),
   unique (doctor_id, visit_date, token)
 );
+-- Safe upgrade if you ran an older version of this file: adds new columns only.
+alter table public.visits add column if not exists telegram_chat_id bigint;
 create index if not exists visits_doctor_day_idx on public.visits (doctor_id, visit_date, status);
 create index if not exists visits_clinic_day_idx on public.visits (clinic_id, visit_date);
 create index if not exists visits_phone_idx on public.visits (clinic_id, patient_phone);
@@ -411,7 +415,7 @@ begin
   return json_build_object(
     'code', v.public_code, 'token', v.token, 'status', v.status, 'patient_name', v.patient_name,
     'visit_date', v.visit_date, 'scheduled_at', v.scheduled_at, 'source', v.source, 'priority', v.priority,
-    'travel_min', v.travel_min, 'position', q.queue_pos, 'ahead', v_ahead, 'eta_min', q.eta_min,
+    'travel_min', v.travel_min, 'telegram_linked', v.telegram_chat_id is not null, 'position', q.queue_pos, 'ahead', v_ahead, 'eta_min', q.eta_min,
     'now_serving', v_now_serving, 'delay_min', v_delay,
     'doctor', json_build_object('name', d.name, 'specialty', d.specialty, 'room', d.room, 'status', d.status,
                                 'avg_consult_min', d.avg_consult_min, 'color', d.color),

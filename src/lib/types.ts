@@ -141,6 +141,7 @@ export interface Ticket {
   source: VisitSource;
   priority: number;
   travel_min: number | null;
+  telegram_linked: boolean;
   position: number | null;
   ahead: number;
   eta_min: number | null;

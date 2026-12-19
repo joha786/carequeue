@@ -20,9 +20,9 @@ export async function POST(req: NextRequest) {
     const url = `${SITE_URL}/t/${code}`;
     if (v.source === "booking" && v.scheduled_at) {
       const when = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: clinic.timezone }).format(new Date(v.scheduled_at));
-      await sendMessage(admin, { clinicId: v.clinic_id, visitId: v.id, to: v.patient_phone, kind: "booking_confirmed", body: `${clinic.name}: Appointment confirmed with ${doctor.name} on ${when}. Token ${v.token}. Manage or check in: ${url}` });
+      await sendMessage(admin, { clinicId: v.clinic_id, visitId: v.id, to: v.patient_phone, telegramChatId: v.telegram_chat_id, kind: "booking_confirmed", body: `${clinic.name}: Appointment confirmed with ${doctor.name} on ${when}. Token ${v.token}. Manage or check in: ${url}` });
     } else {
-      await sendMessage(admin, { clinicId: v.clinic_id, visitId: v.id, to: v.patient_phone, kind: "joined", body: `${clinic.name}: You're in the queue for ${doctor.name}, token ${v.token}. Track your turn live: ${url}` });
+      await sendMessage(admin, { clinicId: v.clinic_id, visitId: v.id, to: v.patient_phone, telegramChatId: v.telegram_chat_id, kind: "joined", body: `${clinic.name}: You're in the queue for ${doctor.name}, token ${v.token}. Track your turn live: ${url}` });
       await runQueueAlerts(admin, v.doctor_id, "joined", v.id);
     }
     return NextResponse.json({ ok: true });
