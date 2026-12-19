@@ -24,6 +24,20 @@ export async function GET(req: NextRequest) {
       { command: "stop", description: "Turn off queue alerts" },
     ],
   });
+  // Self-test: call our own webhook the way Telegram does (a harmless group message, which is ignored).
+  let selfTest: string;
+  try {
+    const res = await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": webhookSecret() },
+      body: JSON.stringify({ message: { text: "/selftest", chat: { id: 0, type: "group" } } }),
+      cache: "no-store",
+    });
+    selfTest = res.status === 200 ? "passed" : `failed: webhook answered HTTP ${res.status}${res.status === 401 || res.status === 403 ? " (check Vercel Settings → Deployment Protection / Firewall)" : ""}`;
+  } catch (e) {
+    selfTest = `failed: ${e instanceof Error ? e.message : "could not reach webhook"}`;
+  }
+  const info = await telegramApi<{ pending_update_count: number; last_error_message?: string; last_error_date?: number }>("getWebhookInfo", {});
   const ok = hook.ok && cmds.ok;
   const username = me.result?.username ?? "";
   const envName = (process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? "").trim().replace(/^@/, "");
@@ -31,6 +45,12 @@ export async function GET(req: NextRequest) {
     ok,
     bot: `@${username}`,
     webhook: webhookUrl,
+    self_test: selfTest,
+    database_key: process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY ? "set" : "MISSING: add SUPABASE_SECRET_KEY in Vercel and redeploy",
+    telegram_last_error: info.result?.last_error_message
+      ? `${info.result.last_error_message} (${new Date((info.result.last_error_date ?? 0) * 1000).toISOString()})`
+      : "none",
+    pending_updates: info.result?.pending_update_count ?? null,
     message: ok
       ? envName.toLowerCase() === username.toLowerCase()
         ? "Done. Send /start to the bot to test it."

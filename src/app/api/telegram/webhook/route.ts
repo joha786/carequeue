@@ -65,22 +65,23 @@ export async function POST(req: NextRequest) {
   const text = msg.text.trim();
   const [cmd, arg] = text.split(/\s+/, 2);
   console.log("[telegram] update", { cmd, hasArg: Boolean(arg) });
-  const admin = supabaseAdmin();
 
   try {
+    // Created only when a command needs the database, so the welcome reply never depends on it.
+    const admin = () => supabaseAdmin();
     if (cmd === "/start" && arg && /^[a-f0-9]{12}$/.test(arg)) {
       await linkTicket(chatId, arg);
     } else if (/^[a-f0-9]{12}$/.test(text)) {
       await linkTicket(chatId, text);
     } else if (cmd === "/status") {
-      const { data: visits } = await admin.from("visits").select("public_code").eq("telegram_chat_id", chatId).in("status", ACTIVE);
+      const { data: visits } = await admin().from("visits").select("public_code").eq("telegram_chat_id", chatId).in("status", ACTIVE);
       if (!visits?.length) await sendTelegram(chatId, "You have no active tickets linked. Open your ticket page and tap \"Get alerts on Telegram\".");
       for (const v of visits ?? []) {
-        const { data: t } = await admin.rpc("get_ticket", { p_code: v.public_code });
+        const { data: t } = await admin().rpc("get_ticket", { p_code: v.public_code });
         if (t) await sendTelegram(chatId, describe(t as TicketJson, v.public_code));
       }
     } else if (cmd === "/stop") {
-      await admin.from("visits").update({ telegram_chat_id: null }).eq("telegram_chat_id", chatId);
+      await admin().from("visits").update({ telegram_chat_id: null }).eq("telegram_chat_id", chatId);
       await sendTelegram(chatId, "Alerts turned off. You'll still get SMS if the clinic has it set up. Send /status any time.");
     } else {
       await sendTelegram(chatId,
@@ -88,7 +89,7 @@ export async function POST(req: NextRequest) {
     }
   } catch (e) {
     console.error("[telegram] webhook error:", e instanceof Error ? e.message : e);
-    await sendTelegram(chatId, "Sorry, something went wrong on our side while linking your ticket. Please try again in a minute, or send /status.");
+    await sendTelegram(chatId, "Sorry, something went wrong on our side. Please try again in a minute.");
   }
   // Always answer 200 so Telegram does not retry the same update.
   return NextResponse.json({ ok: true });
