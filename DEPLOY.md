@@ -97,7 +97,6 @@ Refresh the GitHub page. You should see the code.
 3. It asks for a **name**. Send something like `CareQueue Alerts`.
 4. It asks for a **username** that ends in `bot`. Send something like `carequeue_joha_bot`.
 5. BotFather replies with a **token** that looks like `7123456789:AAH...`. Copy it. This is your `TELEGRAM_BOT_TOKEN`. Keep it private.
-6. Make up a **webhook secret**: any long mix of letters, numbers, `_` and `-`, for example `cq_secret_8f3k2LmQ91x`. This is your `TELEGRAM_WEBHOOK_SECRET`.
 
 Optional: in BotFather send `/setuserpic` to give the bot a logo, and `/setdescription` to add a short description.
 
@@ -116,7 +115,6 @@ Optional: in BotFather send `/setuserpic` to give the bot a logo, and `/setdescr
 | `SUPABASE_SECRET_KEY` | Supabase secret key |
 | `TELEGRAM_BOT_TOKEN` | the token from BotFather |
 | `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` | your bot's username without `@`, like `carequeue_joha_bot` |
-| `TELEGRAM_WEBHOOK_SECRET` | the secret you made up |
 | `CRON_SECRET` | any long random text (protects the daily reminder job) |
 
 4. Click **Deploy** and wait about 2 minutes. You will see confetti and a preview. Click **Continue to Dashboard**.
@@ -143,10 +141,10 @@ Optional: in BotFather send `/setuserpic` to give the bot a logo, and `/setdescr
 
 **c. Connect the Telegram bot to your site**
 
-Open this address in your browser, with your own site address and secret:
+Open this address in your browser, with your own site address:
 
 ```
-https://carequeue-joha.vercel.app/api/telegram/setup?key=cq_secret_8f3k2LmQ91x
+https://carequeue-joha.vercel.app/api/telegram/setup
 ```
 
 You should see `"ok": true` and your bot's name. That's it: Telegram now sends messages from patients to your site, and your site can message them back.
@@ -213,7 +211,7 @@ git push
 | Sign-up says "check your email" but nothing arrives | Turn off **Confirm email** in Supabase (Step 6b). Supabase's free email sender only sends a few emails per hour. |
 | The email link opens `localhost` | Set **Site URL** in Supabase to your Vercel address (Step 6b). |
 | No Telegram button on the ticket page | `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` is missing, or you didn't redeploy after adding it. |
-| The bot doesn't reply | Open the setup address from Step 6c again and check it says `"ok": true`. If it says "Wrong key", the `key=` part must match `TELEGRAM_WEBHOOK_SECRET` exactly. |
+| The bot doesn't reply | Open the setup address from Step 6c again and check it says `"ok": true`. If not, it tells you what to fix. You no longer need a webhook secret; it is made from your bot token automatically. |
 | The queue doesn't update live | Run the SQL file again in Supabase (Step 3). The last part turns on live updates. |
 | "SUPABASE_SECRET_KEY is not set" in Vercel logs | Add the secret key in Vercel and redeploy. |
 | "That link is taken" during clinic setup | Pick a different clinic link. |

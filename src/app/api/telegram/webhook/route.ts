@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SITE_URL } from "@/lib/env";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { sendTelegram } from "@/lib/server/telegram";
+import { sendTelegram, webhookSecret } from "@/lib/server/telegram";
 
 interface TgUpdate {
   message?: { text?: string; chat: { id: number; type: string }; from?: { first_name?: string } };
@@ -52,9 +52,9 @@ async function linkTicket(chatId: number, code: string) {
 
 export async function POST(req: NextRequest) {
   // Telegram sends this header on every update once the webhook is set up with our secret.
-  const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
+  const secret = webhookSecret();
   if (!secret || req.headers.get("x-telegram-bot-api-secret-token") !== secret) {
-    console.warn("[telegram] rejected update: secret header missing or different. Redeploy, then open the setup link again.");
+    console.warn("[telegram] rejected update: secret header missing or different. Open /api/telegram/setup once to fix it.");
     return NextResponse.json({ ok: false }, { status: 401 });
   }
   const update = (await req.json().catch(() => ({}))) as TgUpdate;
