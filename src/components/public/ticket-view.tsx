@@ -151,14 +151,24 @@ export function TicketView({ params }: { params: Promise<{ code: string }> }) {
               <p><b>Telegram alerts are on.</b> We&apos;ll message you there. Send /status to the bot any time.</p>
             </div>
           ) : (
-            <a href={`https://t.me/${TELEGRAM_BOT_USERNAME}?start=${code}`} target="_blank" rel="noreferrer"
-              className="flex items-center gap-4 rounded-2xl bg-[#229ED9] p-4 text-white shadow-lg shadow-sky-500/20 transition hover:brightness-105">
-              <TelegramIcon className="h-10 w-10 shrink-0" white />
-              <span className="flex-1">
-                <span className="block font-semibold">Get free alerts on Telegram</span>
-                <span className="block text-sm text-white/85">Open the bot and tap Start. We&apos;ll message you when it&apos;s almost your turn.</span>
-              </span>
-            </a>
+            <div className="space-y-2">
+              <a href={`https://t.me/${TELEGRAM_BOT_USERNAME}?start=${code}`} target="_blank" rel="noreferrer"
+                className="flex items-center gap-4 rounded-2xl bg-[#229ED9] p-4 text-white shadow-lg shadow-sky-500/20 transition hover:brightness-105">
+                <TelegramIcon className="h-10 w-10 shrink-0" white />
+                <span className="flex-1">
+                  <span className="block font-semibold">Get free alerts on Telegram</span>
+                  <span className="block text-sm text-white/85">Open the bot and tap Start. We&apos;ll message you when it&apos;s almost your turn.</span>
+                </span>
+              </a>
+              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600">
+                <span>Bot didn&apos;t link? Send this code to <b>@{TELEGRAM_BOT_USERNAME}</b>:</span>
+                <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-slate-900">{code}</code>
+                <button type="button" className="font-semibold text-sky-700 hover:underline"
+                  onClick={() => navigator.clipboard?.writeText(code).then(() => toast.success("Code copied. Paste it in the bot chat."), () => toast.error("Couldn't copy. Please type the code."))}>
+                  Copy
+                </button>
+              </div>
+            </div>
           )
         )}
 

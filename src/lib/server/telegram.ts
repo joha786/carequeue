@@ -37,8 +37,13 @@ export async function telegramApi<T = unknown>(method: string, body: Record<stri
   }
 }
 
+/** Sends a message. Any https link to a ticket page also gets an "Open live ticket" button. */
 export async function sendTelegram(chatId: number | string, text: string) {
-  const res = await telegramApi("sendMessage", { chat_id: chatId, text, disable_web_page_preview: true });
+  const url = text.match(/https:\/\/\S+\/t\/[a-f0-9]{12}/)?.[0];
+  const res = await telegramApi("sendMessage", {
+    chat_id: chatId, text, disable_web_page_preview: true,
+    ...(url ? { reply_markup: { inline_keyboard: [[{ text: "Open live ticket", url }]] } } : {}),
+  });
   if (!res.ok) console.error("[telegram] sendMessage failed:", res.description);
   return res;
 }
